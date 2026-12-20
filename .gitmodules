@@ -1,0 +1,4 @@
+[submodule "modules/dev/editors/_nvim"]
+  path = modules/dev/editors/_nvim
+  url = fj:alex/nvim
+  branch = nightly
