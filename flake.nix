@@ -51,6 +51,17 @@
     files = {
       url = "github:sini/files";
     };
+    firefox-extensions-declarative = {
+      url = "github:firefox-extensions-declarative/firefox-extensions-declarative";
+      inputs = {
+        flake-file.follows = "flake-file";
+        flake-parts.follows = "flake-parts";
+        git-hooks.follows = "git-hooks";
+        import-tree.follows = "import-tree";
+        make-shell.follows = "make-shell";
+        nixpkgs.follows = "nixpkgs";
+      };
+    };
     flake-file = {
       url = "github:denful/flake-file";
     };
@@ -124,10 +135,6 @@
         home-manager.follows = "home-manager";
         nixpkgs.follows = "nixpkgs";
       };
-    };
-    nixos-hardware = {
-      url = "github:NixOS/nixos-hardware";
-      inputs.nixpkgs.follows = "nixpkgs";
     };
     nixpkgs = {
       url = "github:NixOS/nixpkgs/nixpkgs-unstable";

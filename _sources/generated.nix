@@ -23,4 +23,22 @@
       };
     };
   };
+  play-with-mpv = {
+    pname = "play-with-mpv";
+    version = "2025.12.31.1";
+    src = fetchurl {
+      url = "https://update.greasyfork.org/scripts/416271/Play%20with%20MPV.user.js";
+      name = "play-with-mpv.user.js";
+      sha256 = "sha256-FPF97nWoBemUUr5S5N8wWtTSrORqevPcgQgdIZfCEE0=";
+    };
+  };
+  rss-show-site = {
+    pname = "rss-show-site";
+    version = "1.2.1";
+    src = fetchurl {
+      url = "https://update.greasyfork.org/scripts/373252/RSS%2B%20%3A%20Show%20Site%20All%20RSS.user.js";
+      name = "rss-show-site.user.js";
+      sha256 = "sha256-v5A8FouW/z/kUC6/j3JYSZxijsyY1xhUkruaXDydOWk=";
+    };
+  };
 }
