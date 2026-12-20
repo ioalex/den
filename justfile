@@ -2,6 +2,9 @@ set shell := ["bash", "-uc"]
 
 host := `uname -n | cut -d. -f1`
 
+# Include git submodule contents when evaluating this repo
+den_flake := "git+file://" + justfile_directory() + "?submodules=1"
+
 # List just recipes
 [group("just")]
 default:
@@ -46,11 +49,11 @@ _rebuild mode target:
     # Use the installed nh, or run it from nixpkgs on a fresh machine.
     nh=(nh)
     command -v nh >/dev/null || nh=(nix run nixpkgs#nh --)
-    # Pass `.` even when NH_FLAKE is set, so this works from the repo.
+    # Pass den_flake even when NH_FLAKE is set, so this works from the repo and includes submodules.
     if [[ "$mode" == dry ]]; then
-      "${nh[@]}" "$app" switch --dry -H "$target" .
+      "${nh[@]}" "$app" switch --dry -H "$target" "{{ den_flake }}"
     else
-      "${nh[@]}" "$app" switch -H "$target" .
+      "${nh[@]}" "$app" switch -H "$target" "{{ den_flake }}"
     fi
 
 # Update nvfetcher sources (_sources/) and show diff
@@ -166,7 +169,7 @@ develop:
 # Eval every host, lint, then evaluate every flake check on all systems (eval only: no Linux builder needed)
 [group("nix")]
 check: eval lint
-    nix flake check --no-build --all-systems
+    nix flake check "{{ den_flake }}" --no-build --all-systems
 
 # Lint with statix and deadnix (from the devshell, as the treefmt hooks use them)
 [group("nix")]
@@ -184,9 +187,9 @@ lint-fix:
 # Eval atlas, midas and mbp toplevels (no build)
 [group("nix")]
 eval:
-    nix eval .#nixosConfigurations.atlas.config.system.build.toplevel.drvPath
-    nix eval .#nixosConfigurations.midas.config.system.build.toplevel.drvPath
-    nix eval .#darwinConfigurations.mbp.config.system.build.toplevel.drvPath
+    nix eval "{{ den_flake }}#nixosConfigurations.atlas.config.system.build.toplevel.drvPath"
+    nix eval "{{ den_flake }}#nixosConfigurations.midas.config.system.build.toplevel.drvPath"
+    nix eval "{{ den_flake }}#darwinConfigurations.mbp.config.system.build.toplevel.drvPath"
 
 # Garbage-collect old generations (keep 3, and anything newer than 3 days)
 [group("nix")]
@@ -210,7 +213,7 @@ hooks:
 # Flake REPL
 [group("nix")]
 repl:
-    nix repl --expr 'builtins.getFlake (toString ./.)'
+    nix repl --expr 'builtins.getFlake "{{ den_flake }}"'
 
 # List files that live only on the root subvolume (what an ephemeral root drops)
 [group("storage")]
@@ -332,7 +335,7 @@ new-host name CONFIRM="" HOST_KEY=("./" + name + "_host_ed25519"):
     set -euo pipefail
     name={{ quote(name) }}
 
-    hosts="$(nix eval --raw .#nixosConfigurations --apply 'c: builtins.concatStringsSep " " (builtins.attrNames c)')"
+    hosts="$(nix eval --raw "{{ den_flake }}#nixosConfigurations" --apply 'c: builtins.concatStringsSep " " (builtins.attrNames c)')"
     if [[ " $hosts " != *" $name "* ]]; then
       echo "Refusing: '$name' is not a nixosConfiguration of this flake."
       echo "NixOS hosts: $hosts"
@@ -342,7 +345,7 @@ new-host name CONFIRM="" HOST_KEY=("./" + name + "_host_ed25519"):
 
     # Everything host-specific comes from the flake: the disko device, the serial it must
     # contain, whether there is a /persist, and the Secure Boot key directory (empty when the host has no lanzaboote).
-    facts="$(nix eval --raw ".#nixosConfigurations.$name.config" --apply '
+    facts="$(nix eval --raw "{{ den_flake }}#nixosConfigurations.$name.config" --apply '
       c: let g = c.system.build.installGuard; in
       builtins.concatStringsSep "\n" [
         c.disko.devices.disk.nixos.device
@@ -447,7 +450,7 @@ new-host name CONFIRM="" HOST_KEY=("./" + name + "_host_ed25519"):
     # newer Nix may not have copied into the store yet ("...-source: No such file").
     # Archive it as root first so that path (and every input) exists.
     nixroot() { sudo env NIX_CONFIG="experimental-features = nix-command flakes" "$@"; }
-    nixroot nix flake archive "$(pwd)"
+    nixroot nix flake archive "{{ den_flake }}"
 
     # Not disko-install: it builds the whole closure in the ISO's RAM-backed store
     # first and runs out of space. Instead format and mount with disko, seed /persist,
@@ -459,8 +462,8 @@ new-host name CONFIRM="" HOST_KEY=("./" + name + "_host_ed25519"):
     nixroot nix --accept-flake-config \
       --option extra-substituters "$substituters" \
       --option extra-trusted-public-keys "$public_keys" \
-      run --inputs-from . disko#disko -- \
-      --mode destroy,format,mount --yes-wipe-all-disks --flake "$(pwd)#$name"
+      run --inputs-from "{{ den_flake }}" disko#disko -- \
+      --mode destroy,format,mount --yes-wipe-all-disks --flake "{{ den_flake }}#$name"
     mounts=(/mnt /mnt/boot /mnt/nix)
     seed=/mnt
     if [[ "$has_persist" == yes ]]; then
@@ -484,8 +487,8 @@ new-host name CONFIRM="" HOST_KEY=("./" + name + "_host_ed25519"):
     sudo install -m 0600 -o root -g root "$host_key" "$seed/etc/ssh/ssh_host_ed25519_key"
     sudo install -m 0644 -o root -g root "$host_key_pub" "$seed/etc/ssh/ssh_host_ed25519_key.pub"
 
-    echo "Installing .#$name into /mnt (safe to rerun this step alone if it fails partway)"
-    nixroot nixos-install --flake "$(pwd)#$name" --no-root-passwd \
+    echo "Installing {{ den_flake }}#$name into /mnt (safe to rerun this step alone if it fails partway)"
+    nixroot nixos-install --flake "{{ den_flake }}#$name" --no-root-passwd \
       --option extra-substituters "$substituters" \
       --option extra-trusted-public-keys "$public_keys"
 
