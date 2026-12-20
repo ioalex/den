@@ -1,8 +1,12 @@
+[submodule "modules/cli/scripts/_bin"]
+  path = modules/cli/scripts/_bin
+  url = fj:alex/bin
+  branch = main
 [submodule "modules/dev/editors/_nvim"]
   path = modules/dev/editors/_nvim
   url = fj:alex/nvim
   branch = nightly
-[submodule "modules/cli/scripts/_bin"]
-  path = modules/cli/scripts/_bin
-  url = fj:alex/bin
+[submodule "modules/dev/editors/_emacs"]
+  path = modules/dev/editors/_emacs
+  url = fj:alex/emacs
   branch = main
