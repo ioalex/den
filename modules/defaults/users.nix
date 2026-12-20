@@ -1,0 +1,17 @@
+{ lib, ... }: {
+  den.aspects.defaults.nixosUserGroups.includes = [
+    (
+      { host, ... }:
+      lib.optionalAttrs (host.class == "nixos") {
+        user.extraGroups = [
+          "video"
+          "input"
+        ];
+      }
+    )
+  ];
+
+  den.aspects.defaults.trustedUsers.includes = [
+    ({ host, ... }: { nixos.nix.settings.trusted-users = host.userNames; })
+  ];
+}

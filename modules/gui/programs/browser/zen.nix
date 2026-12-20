@@ -1,0 +1,321 @@
+{ inputs, sources, ... }:
+let
+  installAddon = slug: {
+    installation_mode = "force_installed";
+    install_url = "https://addons.mozilla.org/firefox/downloads/latest/${slug}/latest.xpi";
+  };
+
+  normalAddon = slug: {
+    installation_mode = "normal_installed";
+    install_url = "https://addons.mozilla.org/firefox/downloads/latest/${slug}/latest.xpi";
+  };
+
+  pref = value: {
+    Value = value;
+    Status = "default";
+  };
+in
+{
+  flake-file.inputs.zen-browser = {
+    url = "github:0xc000022070/zen-browser-flake";
+    inputs.nixpkgs.follows = "nixpkgs";
+    inputs.home-manager.follows = "home-manager";
+  };
+
+  flake-file.inputs.firefox-extensions-declarative = {
+    url = "github:firefox-extensions-declarative/firefox-extensions-declarative";
+    inputs.nixpkgs.follows = "nixpkgs";
+  };
+
+  nvfetcher.play-with-mpv = {
+    src.webpage = "https://update.greasyfork.org/scripts/416271/Play%20with%20MPV.user.js";
+    src.regex = "@version\\s+(\\S+)";
+    fetch.url = "https://update.greasyfork.org/scripts/416271/Play%20with%20MPV.user.js";
+    url.name = "play-with-mpv.user.js";
+  };
+
+  nvfetcher.rss-show-site = {
+    src.webpage = "https://update.greasyfork.org/scripts/373252/RSS%2B%20%3A%20Show%20Site%20All%20RSS.user.js";
+    src.regex = "@version\\s+(\\S+)";
+    fetch.url = "https://update.greasyfork.org/scripts/373252/RSS%2B%20%3A%20Show%20Site%20All%20RSS.user.js";
+    url.name = "rss-show-site.user.js";
+  };
+
+  den.aspects.gui.zen = {
+    brew.casks = [ "zen" ];
+
+    homeLinux =
+      { pkgs, ... }:
+      let
+        playWithMpv = (sources pkgs).play-with-mpv.src;
+        rssShowSite = (sources pkgs).rss-show-site.src;
+      in
+      {
+        imports = [ inputs.zen-browser.homeModules.beta ];
+
+        programs.zen-browser = {
+          enable = true;
+          setAsDefaultBrowser = true;
+          nativeMessagingHosts = [ pkgs.keepassxc ];
+
+          profiles.default = {
+            presets.betterfox.enable = true;
+
+            settings = {
+              "zen.welcome-screen.seen" = true;
+              "zen.workspaces.continue-where-left-off" = true;
+              "zen.view.compact.hide-tabbar" = true;
+              "zen.urlbar.behavior" = "float";
+              "media.videocontrols.picture-in-picture.enable-when-switching-tabs.enabled" = true;
+              "xpinstall.signatures.required" = false;
+            };
+
+            mods = [
+              "e122b5d9-d385-4bf8-9971-e137809097d0" # No Top Sites
+              "253a3a74-0cc4-47b7-8b82-996a64f030d5" # Floating History
+              "a6335949-4465-4b71-926c-4a52d34bc9c0" # Better Find Bar
+              "f7c71d9a-bce2-420f-ae44-a64bd92975ab" # Better Unloaded Tabs
+              "1e86cf37-a127-4f24-b919-d265b5ce29a0" # Lean
+              "599a1599-e6ab-4749-ab22-de533860de2c" # Pimp your PiP
+              "1b88a6d1-d931-45e8-b6c3-bfdca2c7e9d6" # Remove Tab X
+              "e51b85e6-cef5-45d4-9fff-6986637974e1" # Smaller zen toast popup
+              "8039de3b-72e1-41ea-83b3-5077cf0f98d1" # Trackpad Animation
+              "642854b5-88b4-4c40-b256-e035532109df" # Transparent Zen
+              "4c2bec61-7f6c-4e5c-bdc6-c9ad1aba1827" # Vertical Split Tab Groups
+              "c8d9e6e6-e702-4e15-8972-3596e57cf398" # Zen Back Forward
+            ];
+
+            search = {
+              force = true;
+              default = "ddg";
+
+              order = [
+                "ddg"
+                "nix-packages"
+                "nixos-options"
+                "home-manager-options"
+                "mynixos"
+                "noogle"
+                "nixos-wiki"
+                "arch-wiki"
+                "forgejo"
+                "github"
+                "sourcehut"
+                "docker-hub"
+                "youtube"
+                "amazon"
+                "reddit"
+                "facebook-ads-library"
+              ];
+
+              engines = {
+                nix-packages = {
+                  name = "NixOS Packages";
+                  urls = [ { template = "https://search.nixos.org/packages?query={searchTerms}"; } ];
+                  definedAliases = [ "@np" ];
+                };
+
+                nixos-options = {
+                  name = "NixOS Options";
+                  urls = [ { template = "https://search.nixos.org/options?query={searchTerms}"; } ];
+                  definedAliases = [ "@no" ];
+                };
+
+                home-manager-options = {
+                  name = "Home Manager Options";
+                  urls = [ { template = "https://home-manager-options.extranix.com/?query={searchTerms}"; } ];
+                  definedAliases = [ "@hm" ];
+                };
+
+                mynixos = {
+                  name = "MyNixOS";
+                  urls = [ { template = "https://mynixos.com/search?q={searchTerms}"; } ];
+                  definedAliases = [ "@nx" ];
+                };
+
+                noogle = {
+                  name = "Noogle";
+                  urls = [ { template = "https://noogle.dev/q?term={searchTerms}"; } ];
+                  definedAliases = [ "@ng" ];
+                };
+
+                nixos-wiki = {
+                  name = "NixOS Wiki";
+                  urls = [
+                    { template = "https://wiki.nixos.org/w/index.php?title=Special:Search&search={searchTerms}"; }
+                  ];
+                  definedAliases = [ "@nw" ];
+                };
+
+                arch-wiki = {
+                  name = "Arch Wiki";
+                  urls = [
+                    { template = "https://wiki.archlinux.org/index.php?title=Special:Search&search={searchTerms}"; }
+                  ];
+                  definedAliases = [
+                    "@aw"
+                    "@arch"
+                  ];
+                };
+
+                forgejo = {
+                  name = "Forgejo";
+                  urls = [ { template = "https://git.notalex.org/explore/repos?q={searchTerms}"; } ];
+                  definedAliases = [ "@fj" ];
+                };
+
+                github = {
+                  name = "GitHub";
+                  urls = [ { template = "https://github.com/search?q={searchTerms}"; } ];
+                  definedAliases = [ "@gh" ];
+                };
+
+                sourcehut = {
+                  name = "SourceHut";
+                  urls = [ { template = "https://sr.ht/projects?search={searchTerms}"; } ];
+                  definedAliases = [ "@hut" ];
+                };
+
+                docker-hub = {
+                  name = "Docker Hub";
+                  urls = [ { template = "https://hub.docker.com/search?q={searchTerms}"; } ];
+                  definedAliases = [ "@dh" ];
+                };
+
+                youtube = {
+                  name = "YouTube";
+                  urls = [ { template = "https://www.youtube.com/results?search_query={searchTerms}"; } ];
+                  definedAliases = [
+                    "@yt"
+                    "@youtube"
+                  ];
+                };
+
+                amazon = {
+                  name = "Amazon AU";
+                  urls = [ { template = "https://www.amazon.com.au/s?k={searchTerms}"; } ];
+                  definedAliases = [
+                    "@am"
+                    "@amazon"
+                  ];
+                };
+
+                reddit = {
+                  name = "Reddit";
+                  urls = [ { template = "https://www.reddit.com/search/?q={searchTerms}"; } ];
+                  definedAliases = [
+                    "@rd"
+                    "@reddit"
+                  ];
+                };
+
+                facebook-ads-library = {
+                  name = "Facebook Ads Library";
+                  urls = [
+                    {
+                      template = "https://www.facebook.com/ads/library/?active_status=all&ad_type=all&country=ALL&q={searchTerms}&search_type=keyword_unordered";
+                    }
+                  ];
+                  definedAliases = [ "@fb" ];
+                };
+              };
+            };
+          };
+
+          policies = {
+            DisableAppUpdate = true;
+            DisableTelemetry = true;
+            DisableFeedbackCommands = true;
+            DisableFirefoxStudies = true;
+
+            DontCheckDefaultBrowser = true;
+            NoDefaultBookmarks = true;
+            DisablePocket = true;
+
+            OfferToSaveLogins = false;
+            PasswordManagerEnabled = false;
+            AutofillAddressEnabled = false;
+            AutofillCreditCardEnabled = false;
+
+            EnableTrackingProtection = {
+              Value = true;
+              Locked = true;
+              Cryptomining = true;
+              Fingerprinting = true;
+            };
+
+            Preferences = {
+              "browser.aboutConfig.showWarning" = pref false;
+              "browser.tabs.warnOnClose" = pref false;
+              "media.hardware-video-decoding.force-enabled" = pref true;
+              "widget.use-xdg-desktop-portal.file-picker" = pref 1;
+            };
+
+            ExtensionSettings = {
+              "uBlock0@raymondhill.net" = installAddon "ublock-origin";
+              "keepassxc-browser@keepassxc.org" = installAddon "keepassxc-browser";
+              "{d7742d87-e61d-4b78-b8a1-b469842139fa}" = normalAddon "vimium-ff";
+              "{aecec67f-0d10-4fa7-b7c7-609a2db280cf}" = {
+                installation_mode = "force_installed";
+                install_url = "file://${
+                  inputs.firefox-extensions-declarative.packages.${pkgs.stdenv.hostPlatform.system}.violentmonkey-declarative
+                }/share/mozilla/extensions/{ec8030f7-c20a-464f-9b0e-13a3a9e97384}/{aecec67f-0d10-4fa7-b7c7-609a2db280cf}.xpi";
+                updates_disabled = true;
+              };
+              "{61a05c39-ad45-4086-946f-32adb0a40a9d}" = normalAddon "linkding-extension";
+              "{19561335-5a63-4b4e-8182-1eced17f9b47}" = normalAddon "linkding-injector";
+              "{7a7b1d36-d7a4-481b-92c6-9f5427cb9eb1}" = normalAddon "wallabagger";
+              "{9063c2e9-e07c-4c2c-9646-cfe7ca8d0498}" = normalAddon "old-reddit-redirect";
+              "jid1-xUfzOsOFlzSOXg@jetpack" = normalAddon "reddit-enhancement-suite";
+              "{762f9885-5a13-4abd-9c77-433dcd38b8fd}" = normalAddon "return-youtube-dislikes";
+              "myallychou@gmail.com" = normalAddon "youtube-recommended-videos";
+              "cb-remover@search.mozilla.org" = normalAddon "clickbait-remover-for-youtube";
+              "{74145f27-f039-47ce-a470-a662b129930a}" = normalAddon "clearurls";
+              "dont-track-me-google@robwu.nl" = normalAddon "dont-track-me-google1";
+              "jid1-BoFifL9Vbdl2zQ@jetpack" = normalAddon "decentraleyes";
+            };
+
+            "3rdparty".Extensions."uBlock0@raymondhill.net".toOverwrite = {
+              filterLists = [
+                "user-filters"
+
+                # uBlock Origin defaults
+                "ublock-filters"
+                "ublock-badware"
+                "ublock-privacy"
+                "ublock-unbreak"
+                "ublock-quick-fixes"
+                "easylist"
+                "easyprivacy"
+                "urlhaus-1"
+                "plowe-0"
+
+                # Betterfox Enhanced, built-in lists
+                "adguard-spyware-url"
+                "fanboy-cookiemonster"
+                "fanboy-social"
+                "ublock-annoyances"
+
+                # Betterfox Enhanced, custom lists
+                "https://raw.githubusercontent.com/yokoffing/filterlists/main/click2load.txt"
+                "https://raw.githubusercontent.com/DandelionSprout/adfilt/master/LegitimateURLShortener.txt"
+              ];
+
+              trustedSiteDirectives = [
+                "chrome-extension-scheme"
+                "moz-extension-scheme"
+              ];
+            };
+
+            "3rdparty".Extensions."{aecec67f-0d10-4fa7-b7c7-609a2db280cf}" = {
+              options.autoUpdate = 0;
+              scripts = [
+                (builtins.readFile playWithMpv)
+                (builtins.readFile rssShowSite)
+              ];
+            };
+          };
+        };
+      };
+  };
+}
