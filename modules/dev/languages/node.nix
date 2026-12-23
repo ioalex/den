@@ -4,7 +4,9 @@
       packages = with pkgs; [
         nodejs
         pnpm
-        eslint_d
+        oxlint
+        oxfmt
+        biome
         npm-check-updates
       ];
 

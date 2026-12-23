@@ -22,12 +22,14 @@ in
       ghq
 
       # languages and toolchains
+      c
       node
       python
       go
       rust
       lua
       stylua
+      markdown
       prettier
 
       # tools
@@ -61,10 +63,10 @@ in
         treefmt
         checkbashisms
         shellcheck
+        shfmt
         pandoc
         tectonic-unwrapped
         tex-fmt
-        taplo
         just
       ];
     };
