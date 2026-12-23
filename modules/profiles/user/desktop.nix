@@ -26,6 +26,7 @@ in
             gui.ghostty
             gui.linearmouse
             gui.iina
+            gui.glkvm
           ];
       })
     ];
