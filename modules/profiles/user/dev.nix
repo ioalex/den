@@ -32,21 +32,22 @@ in
 
       # tools
       direnv
-      tokei
-      ovw
       zeal
+      ovw
+      tokei
 
       # containers
       ducker
 
       # ai
       claudeCode
-      codex
       claude
+      codex
       chatgpt
-      antigravityCli
       grok
       grokBot
+      antigravityCli
+      herdr
 
     ];
 
