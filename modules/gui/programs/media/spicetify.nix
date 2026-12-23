@@ -1,4 +1,10 @@
-{ den, inputs, ... }: {
+{
+  den,
+  inputs,
+  lib,
+  ...
+}:
+{
   flake-file.inputs = {
     spicetify = {
       url = "github:Gerg-L/spicetify-nix";
@@ -112,6 +118,13 @@
           };
         };
       };
+
+    homeDarwin.programs.aerospace.settings.on-window-detected = lib.mkAfter [
+      {
+        "if".app-id = "com.spotify.client";
+        run = "move-node-to-workspace 9";
+      }
+    ];
 
     homeLinux.xdg.configFile."spotify-flags.conf".text = ''
       --audio-api=pulseaudio

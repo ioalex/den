@@ -310,11 +310,17 @@
         };
       };
 
-    # macOS gets VSCodium from the cask
     homeDarwin = { lib, ... }: {
       programs.vscodium.package = null;
       # after the language toolchain paths, as before the class split
       home.sessionPath = lib.mkAfter [ "/Applications/VSCodium.app/Contents/Resources/app/bin" ];
+
+      programs.aerospace.settings.on-window-detected = lib.mkAfter [
+        {
+          "if".app-id = "com.vscodium";
+          run = "move-node-to-workspace 4";
+        }
+      ];
     };
 
     brew.casks = [ "vscodium" ];

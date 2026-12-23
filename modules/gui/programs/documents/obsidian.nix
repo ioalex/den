@@ -1,4 +1,4 @@
-{ den, ... }: {
+{ den, lib, ... }: {
   den.aspects.documents.obsidian = {
     includes = [ (den.batteries.unfree [ "obsidian" ]) ];
 
@@ -13,6 +13,13 @@
         };
       };
     };
+
+    homeDarwin.programs.aerospace.settings.on-window-detected = lib.mkAfter [
+      {
+        "if".app-id = "md.obsidian";
+        run = "move-node-to-workspace 4";
+      }
+    ];
 
     brew.casks = [ "obsidian" ];
   };

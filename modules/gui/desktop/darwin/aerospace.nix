@@ -134,20 +134,6 @@
 
           on-window-detected = [
             {
-              "if" = (app "app.zen-browser.zen") // {
-                window-title-regex-substring = "Picture-in-Picture";
-              };
-              run = [
-                "layout tiling"
-                "move-node-to-workspace 1"
-              ];
-            }
-            {
-              "if" = app "app.zen-browser.zen";
-              run = "move-node-to-workspace 1";
-            }
-
-            {
               "if" = app "com.apple.finder";
               run = [
                 "layout floating"
@@ -193,15 +179,7 @@
               run = "layout floating";
             }
             {
-              "if" = app "org.keepassxc.keepassxc";
-              run = "layout floating";
-            }
-            {
               "if" = app "com.binarynights.ForkLift";
-              run = "layout floating";
-            }
-            {
-              "if" = app "com.colliderli.iina";
               run = "layout floating";
             }
             {
@@ -209,13 +187,6 @@
               run = "layout floating";
             }
 
-            {
-              "if" = app "com.mitchellh.ghostty";
-              run = [
-                "layout tiling"
-                "move-node-to-workspace 2"
-              ];
-            }
             {
               "if" = app "com.apple.Notes";
               run = "move-node-to-workspace 2";
@@ -234,34 +205,8 @@
               run = "move-node-to-workspace 3";
             }
             {
-              "if" = app "com.anthropic.claudefordesktop";
-              run = "move-node-to-workspace 3";
-            }
-            {
               "if" = app "com.apple.Safari";
               run = "move-node-to-workspace 3";
-            }
-
-            {
-              "if" = app "md.obsidian";
-              run = "move-node-to-workspace 4";
-            }
-            {
-              "if" = app "dev.zed.Zed";
-              run = "move-node-to-workspace 4";
-            }
-            {
-              "if" = app "com.vscodium";
-              run = "move-node-to-workspace 4";
-            }
-
-            {
-              "if" = app "com.spotify.client";
-              run = "move-node-to-workspace 9";
-            }
-            {
-              "if" = app "dev.vencord.vesktop";
-              run = "move-node-to-workspace 9";
             }
           ];
         };

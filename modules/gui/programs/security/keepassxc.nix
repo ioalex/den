@@ -1,4 +1,4 @@
-{
+{ lib, ... }: {
   den.aspects.gui.keepassxc = {
     homeLinux = {
       programs.keepassxc = {
@@ -39,6 +39,13 @@
         };
       };
     };
+
+    homeDarwin.programs.aerospace.settings.on-window-detected = lib.mkAfter [
+      {
+        "if".app-id = "org.keepassxc.keepassxc";
+        run = "layout floating";
+      }
+    ];
 
     brew.casks = [ "keepassxc" ];
   };

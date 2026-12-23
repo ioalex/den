@@ -1,4 +1,4 @@
-{
+{ lib, ... }: {
   den.aspects.dev.zed = {
     homeManager = { lib, pkgs, ... }: {
       programs.zed-editor = {
@@ -54,8 +54,14 @@
       };
     };
 
-    # macOS gets Zed from the cask
     homeDarwin.programs.zed-editor.package = null;
+
+    homeDarwin.programs.aerospace.settings.on-window-detected = lib.mkAfter [
+      {
+        "if".app-id = "dev.zed.Zed";
+        run = "move-node-to-workspace 4";
+      }
+    ];
 
     brew.casks = [ "zed" ];
   };

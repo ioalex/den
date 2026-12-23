@@ -44,6 +44,23 @@ in
   den.aspects.gui.zen = {
     brew.casks = [ "zen" ];
 
+    homeDarwin.programs.aerospace.settings.on-window-detected = [
+      {
+        "if" = {
+          app-id = "app.zen-browser.zen";
+          window-title-regex-substring = "Picture-in-Picture";
+        };
+        run = [
+          "layout tiling"
+          "move-node-to-workspace 1"
+        ];
+      }
+      {
+        "if".app-id = "app.zen-browser.zen";
+        run = "move-node-to-workspace 1";
+      }
+    ];
+
     homeLinux =
       { pkgs, ... }:
       let
