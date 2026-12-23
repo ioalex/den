@@ -26,7 +26,15 @@ output "DP-1" {
     mode "5120x1440@120.000"
     scale 1.25
     variable-refresh-rate on-demand=true
+    position x=0 y=0
     focus-at-startup
+}
+
+// GL.iNet Comet Pro KVM. Placed diagonally below-right of DP-1 (logical
+// 4096x1152) so the two only meet at a corner and the pointer can't slide from
+// the DP-1 onto the KVM. niri keeps an explicit position unless outputs overlap.
+output "HDMI-A-2" {
+    position x=4096 y=1152
 }
 
 // ── Layout: dwm-ish master/stack on niri's scrolling columns ──────────────
@@ -169,6 +177,13 @@ window-rule {
 window-rule {
     match app-id=r#"^(org\.keepassxc\.KeePassXC|org\.gnome\.World\.Secrets|com\.bitwarden\..*)$"#
     block-out-from "screencast"
+}
+
+// wl-mirror showing the DP-1 on the Comet Pro KVM (atlas only).
+window-rule {
+    match app-id="^at\\.yrlf\\.wl_mirror$"
+    open-on-output "HDMI-A-2"
+    open-fullscreen true
 }
 
 // ── Keybindings ─────────────────────────────────────────────────────────
