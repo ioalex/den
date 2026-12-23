@@ -4,7 +4,7 @@
       with pkgs;
       [
         # compiler and LLVM tooling
-        llvmPackages.clang
+        (lib.setPrio 15 llvmPackages.clang)
         (lib.hiPrio llvmPackages.clang-tools)
 
         # build systems
