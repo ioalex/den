@@ -46,6 +46,12 @@ in
 
         [[ -t 0 ]] && export GPG_TTY=$TTY
 
+        # keep gpg-agent synced with the current interactive linux shell's
+        # tty/display so pinentry-auto follows you between SSH and desktop.
+        if [[ -t 0 && -o interactive && $OSTYPE == linux* ]] && (( $+commands[gpg-connect-agent] )); then
+          gpg-connect-agent updatestartuptty /bye >/dev/null 2>&1 || true
+        fi
+
         # shellcheck disable=SC1090
         _source() { [[ -f $1 ]] && source "$1"; }
 
