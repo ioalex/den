@@ -14,6 +14,11 @@
         daemon.settings = {
           # containers survive daemon restarts on switch
           live-restore = true;
+          # Tailscale MagicDNS first, Cloudflare as fallback if docker boots before Tailscale
+          dns = [
+            "100.100.100.100"
+            "1.1.1.1"
+          ];
           log-driver = "json-file";
           log-opts = {
             max-size = "10m";
