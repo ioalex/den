@@ -1,10 +1,9 @@
 {
-  den.aspects.dev.c.homeManager = { pkgs, ... }: {
+  den.aspects.dev.c.homeManager = { lib, pkgs, ... }: {
     home.packages =
       with pkgs;
       [
-        # compiler and LLVM tooling
-        (lib.setPrio 15 llvmPackages.clang)
+        # LLVM tooling
         (lib.hiPrio llvmPackages.clang-tools)
 
         # build systems
@@ -19,13 +18,15 @@
 
         # static analysis
         cppcheck
-
-        # debugging
-        llvmPackages.lldb
       ]
       ++ lib.optionals stdenv.hostPlatform.isLinux [
+        # compilers
         gcc
+        (lib.setPrio 15 llvmPackages.clang)
+
+        # debugging and tracing
         gdb
+        llvmPackages.lldb
         valgrind
         strace
         ltrace
