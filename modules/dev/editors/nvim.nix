@@ -12,9 +12,23 @@
         pkgs,
         ...
       }:
+      let
+        neovim = pkgs.symlinkJoin {
+          name = "neovim-nightly-with-providers";
+          paths = [ inputs.neovim-nightly-overlay.packages.${pkgs.stdenv.hostPlatform.system}.default ];
+          nativeBuildInputs = [ pkgs.makeWrapper ];
+          postBuild = ''
+            wrapProgram $out/bin/nvim \
+              --set NVIM_PYTHON3_HOST_PROG ${python3Env}/bin/python3 \
+              --set NVIM_NODE_HOST_PROG ${pkgs.neovim-node-client}/bin/neovim-node-host
+          '';
+        };
+        # remote plugin providers, passed to _nvim via env so a stale pynvim on PATH can't shadow them
+        python3Env = pkgs.python3.withPackages (ps: [ ps.pynvim ]);
+      in
       {
         home = {
-          packages = [ inputs.neovim-nightly-overlay.packages.${pkgs.stdenv.hostPlatform.system}.default ];
+          packages = [ neovim ];
 
           sessionVariables = {
             EDITOR = "nvim";
@@ -35,7 +49,7 @@
                 require("lazy").build({ wait = true, plugins = names })
                 require("nvim-treesitter").install(Config.ts_parsers_ensure_install):wait(600000)
               '';
-              nvim = lib.getExe inputs.neovim-nightly-overlay.packages.${pkgs.stdenv.hostPlatform.system}.default;
+              nvim = lib.getExe neovim;
             in
             lib.hm.dag.entryAfter [ "linkGeneration" ] ''
               export PATH="${
