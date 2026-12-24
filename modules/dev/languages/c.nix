@@ -9,6 +9,7 @@
         # build systems
         gnumake
         cmake
+        cmake-format
         ninja
         meson
         pkg-config
