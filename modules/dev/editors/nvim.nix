@@ -22,6 +22,7 @@
               --set NVIM_PYTHON3_HOST_PROG ${python3Env}/bin/python3 \
               --set NVIM_NODE_HOST_PROG ${pkgs.neovim-node-client}/bin/neovim-node-host
           '';
+          meta.mainProgram = "nvim";
         };
         # remote plugin providers, passed to _nvim via env so a stale pynvim on PATH can't shadow them
         python3Env = pkgs.python3.withPackages (ps: [ ps.pynvim ]);
