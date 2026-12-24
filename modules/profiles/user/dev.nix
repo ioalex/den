@@ -61,6 +61,8 @@ in
         hut
         tree-sitter
         treefmt
+        nixfmt
+        csharpier
         checkbashisms
         shellcheck
         shfmt
