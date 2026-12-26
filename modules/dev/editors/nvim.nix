@@ -29,7 +29,10 @@
       in
       {
         home = {
-          packages = [ neovim ];
+          packages = [
+            neovim
+            pkgs.imagemagick # required by snacks.nvim
+          ];
 
           sessionVariables = {
             EDITOR = "nvim";
