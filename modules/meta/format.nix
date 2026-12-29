@@ -28,6 +28,14 @@
           --formatters pedantix,keep-sorted,nixfmt,prettier,just \
           "$@"
       '';
+      # in a submodule with its own treefmt.toml, format that instead of den
+      shellTreefmt = pkgs.writeShellScriptBin "treefmt" ''
+        root="$(git rev-parse --show-toplevel 2>/dev/null)"
+        if [ -f "$root/treefmt.toml" ]; then
+          exec ${config.treefmt.package}/bin/treefmt "$@"
+        fi
+        exec ${config.treefmt.build.wrapper}/bin/treefmt "$@"
+      '';
     in
     {
       treefmt = {
@@ -84,6 +92,7 @@
               "_sources/**"
               # sops rewrites these itself; formatting them only causes churn
               "secrets/**/*.yaml"
+              "**/lazy-lock.json"
             ];
           };
           formatter = {
@@ -96,6 +105,7 @@
       };
       make-shells.default = {
         inputsFrom = [ config.treefmt.build.devShell ];
+        packages = [ shellTreefmt ];
 
         env = {
           NVIM_TREEFMT_BIN = "${editorTreefmt}";
