@@ -31,6 +31,7 @@
         home = {
           packages = [
             neovim
+            pkgs.tree-sitter
             pkgs.imagemagick # required by snacks.nvim
           ];
 
