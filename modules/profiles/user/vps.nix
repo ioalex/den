@@ -39,14 +39,19 @@ in
     ];
 
     homeManager = { pkgs, ... }: {
-      home.packages = with pkgs; [
-        just
-        difftastic # git's diff.external
-        forgejo-cli
-        nixfmt
-        shellcheck
-        shfmt
-      ];
+      home = {
+        packages = with pkgs; [
+          just
+          difftastic # git's diff.external
+          forgejo-cli
+          nixfmt
+          shellcheck
+          shfmt
+        ];
+
+        # fewer plugins, language servers and parsers, see _nvim/lua/server.lua
+        sessionVariables.NVIM_SERVER = "1";
+      };
     };
   };
 }
