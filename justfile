@@ -43,7 +43,7 @@ _rebuild mode target:
       app=os
     else
       echo "This flake is switched as a NixOS or nix-darwin module."
-      echo "Run this on atlas, midas or mbp, or use: just eval"
+      echo "Run this on atlas, midas, iris or mbp, or use: just eval"
       exit 1
     fi
     # Use the installed nh, or run it from nixpkgs on a fresh machine.
@@ -206,11 +206,12 @@ lint-fix:
     nix develop --command deadnix --edit --exclude ./_sources .
     nix fmt
 
-# Eval atlas, midas and mbp toplevels (no build)
+# Eval atlas, midas, iris and mbp toplevels (no build)
 [group("nix")]
 eval:
     nix eval "{{ den_flake }}#nixosConfigurations.atlas.config.system.build.toplevel.drvPath"
     nix eval "{{ den_flake }}#nixosConfigurations.midas.config.system.build.toplevel.drvPath"
+    nix eval "{{ den_flake }}#nixosConfigurations.iris.config.system.build.toplevel.drvPath"
     nix eval "{{ den_flake }}#darwinConfigurations.mbp.config.system.build.toplevel.drvPath"
 
 # Garbage-collect old generations (keep 3, and anything newer than 3 days)
@@ -258,7 +259,7 @@ root-diff:
     echo ""
     echo "$(wc -l <"$out") paths; full list in $out"
 
-# Create or edit secrets/<name>.yaml (alex, atlas, midas or mbp) | usage: just secrets-edit atlas
+# Create or edit secrets/<name>.yaml (alex, atlas, midas, iris or mbp) | usage: just secrets-edit atlas
 [group("secrets")]
 secrets-edit name:
     #!/usr/bin/env bash
@@ -371,7 +372,7 @@ new-host name CONFIRM="" HOST_KEY=("./" + name + "_host_ed25519"):
       c: let g = c.system.build.installGuard; in
       builtins.concatStringsSep "\n" [
         c.disko.devices.disk.nixos.device
-        g.serial
+        (if g.serial == null then "" else g.serial)
         (if c.fileSystems ? "/persist" then "yes" else "no")
         (if c.boot.lanzaboote.enable or false then c.boot.lanzaboote.pkiBundle else "")
       ]')"
@@ -380,6 +381,13 @@ new-host name CONFIRM="" HOST_KEY=("./" + name + "_host_ed25519"):
     target_serial="${fact[1]}"
     has_persist="${fact[2]}"
     sbctl_dir="${fact[3]:-}"
+
+    if [[ -z "$target_serial" ]]; then
+      echo "Refusing: $name has no disk serial (settings.storage.vpsLayout)."
+      echo "Install it with nixos-anywhere instead:"
+      echo "  nix run github:nix-community/nixos-anywhere -- --flake \"{{ den_flake }}#$name\" --target-host root@<ip>"
+      exit 1
+    fi
 
     if [[ "$target_serial" == TODO* || "$device" == *TODO* ]]; then
       echo "Refusing: set settings.storage.btrfsLayout (disk and serial) in modules/hosts/$name first."

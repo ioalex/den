@@ -2,6 +2,7 @@
 keys:
   - &alex age12kxzz6y0e8tagmc7ulumrf64ag4zq8938krnqddl9rg6fdcuef3qvlkw6m
   - &atlas age1w0utyqtacc4hca2vj5e4zhlfhj59w96a7dwk8pth5w5mpz0heefsuwr63t
+  - &iris age1vzalp4y59kup9gdhzkpg7jxygphxff2jy6fhyl25msnq03xx3u4qvtdr9n
   - &mbp age1r95scr4sga5sry30jvd2s7tuz7d8fw7390nf8w9qvf2annsqxgxs0y8xc0
 creation_rules:
   # personal secrets - read by Home Manager on any host
@@ -12,6 +13,10 @@ creation_rules:
   - path_regex: secrets/atlas\.yaml$
     key_groups:
       - age: [*alex, *atlas]
+  # iris system secrets
+  - path_regex: secrets/iris\.yaml$
+    key_groups:
+      - age: [*alex, *iris]
   # mbp system secrets
   - path_regex: secrets/mbp\.yaml$
     key_groups:
@@ -20,6 +25,10 @@ creation_rules:
   - path_regex: secrets/syncthing/atlas\.yaml$
     key_groups:
       - age: [*alex, *atlas]
+  # iris syncthing device identity (cert/key)
+  - path_regex: secrets/syncthing/iris\.yaml$
+    key_groups:
+      - age: [*alex, *iris]
   # mbp syncthing device identity (cert/key)
   - path_regex: secrets/syncthing/mbp\.yaml$
     key_groups:
