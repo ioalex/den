@@ -71,21 +71,28 @@
               }:$PATH"
               # the shell's variables aren't set yet when a machine is first installed
               export NVIM_SERVER="${config.home.sessionVariables.NVIM_SERVER or ""}"
-              # only when a plugin in lazy-lock.json isn't installed yet
               lock="${config.xdg.configHome}/nvim/lazy-lock.json"
+              server="${config.xdg.configHome}/nvim/lua/server.lua"
               lazydir="${config.xdg.dataHome}/nvim/lazy"
-              missing=0
-              for p in $(jq -r 'keys[]' "$lock" 2>/dev/null); do
-                [ -d "$lazydir/$p" ] && continue
-                # server.lua lists the plugins that servers leave out
-                [ "$NVIM_SERVER" = 1 ] && grep -qF "\"$p\"" "${config.xdg.configHome}/nvim/lua/server.lua" && continue
-                missing=1
-                break
-              done
-              if [ "$missing" = 1 ]; then
+
+              # print the first plugin in lazy-lock.json that isn't installed
+              missing_plugin() {
+                for p in $(jq -r 'keys[]' "$lock"); do
+                  [ -d "$lazydir/$p" ] && continue
+                  # server.lua lists the plugins that servers leave out
+                  [ "$NVIM_SERVER" = 1 ] && grep -qF "\"$p\"" "$server" && continue
+                  echo "$p"
+                  return
+                done
+              }
+
+              if [ ! -e "$lock" ]; then
+                warnEcho "nvim: $lock not found, plugins were not installed"
+              elif [ -n "$(missing_plugin)" ]; then
                 # NVIM_BOOTSTRAP makes lazy install missing plugins at startup, before any init/config
                 NVIM_BOOTSTRAP=1 run ${nvim} --headless "+Lazy! restore" +qa || true
                 run ${nvim} --headless "+luafile ${buildScript}" +qa || true
+                [ -z "$(missing_plugin)" ] || warnEcho "nvim: $(missing_plugin) is still not installed"
               fi
             '';
         };
