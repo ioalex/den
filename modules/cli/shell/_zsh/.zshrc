@@ -85,19 +85,22 @@ _evalcache ${commands[direnv]:A} hook zsh
 command -v mise >/dev/null && _evalcache mise activate zsh
 _evalcache zoxide init zsh
 _evalcache fzf --zsh
-_evalcache atuin init zsh --disable-up-arrow
 
-_bind_atuin_search() {
-  bindkey '^R' atuin-search
-  bindkey -M emacs '^R' atuin-search
-  bindkey -M viins '^R' atuin-search
-  bindkey -M vicmd '^R' atuin-search
-}
-_bind_atuin_search
-if (( $+functions[zvm_after_init] )); then
-  functions[zvm_after_init]+=$'\n_bind_atuin_search'
-else
-  zvm_after_init() { _bind_atuin_search }
+if (($+commands[atuin])); then
+  _evalcache atuin init zsh --disable-up-arrow
+
+  _bind_atuin_search() {
+    bindkey '^R' atuin-search
+    bindkey -M emacs '^R' atuin-search
+    bindkey -M viins '^R' atuin-search
+    bindkey -M vicmd '^R' atuin-search
+  }
+  _bind_atuin_search
+  if (($+functions[zvm_after_init])); then
+    functions[zvm_after_init]+=$'\n_bind_atuin_search'
+  else
+    zvm_after_init() { _bind_atuin_search; }
+  fi
 fi
 
 [[ -n "$TMUX" ]] && export TERM=tmux-256color
