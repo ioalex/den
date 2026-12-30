@@ -20,6 +20,13 @@
       ];
       brew.casks = [ "tailscale-app" ];
     };
+
+    # Joins the tailnet on first boot with tailscale-auth-key from the host's sops file.
+    # No extraUpFlags, matching the plain `tailscale up` the other hosts use.
+    tailscaleAutoJoin.nixos = { config, ... }: {
+      sops.secrets.tailscale-auth-key = { };
+      services.tailscale.authKeyFile = config.sops.secrets.tailscale-auth-key.path;
+    };
   };
 
   den.aspects.networking.tailscaleExitNode.nixos = { pkgs, ... }: {
