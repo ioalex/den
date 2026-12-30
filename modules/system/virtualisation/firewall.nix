@@ -1,7 +1,27 @@
+{ lib, ... }:
+let
+  publicPortsOption =
+    proto:
+    lib.mkOption {
+      type = lib.types.listOf lib.types.port;
+      default = [ ];
+      example = [
+        80
+        443
+      ];
+      description = "Published ${proto} container ports reachable from any interface, not only tailscale0. Also opened in the host firewall.";
+    };
+in
 {
+  den.aspects.virtualisation.dockerFirewall.settings = {
+    publicTCPPorts = publicPortsOption "TCP";
+    publicUDPPorts = publicPortsOption "UDP";
+  };
+
   den.aspects.virtualisation.dockerFirewall.nixos =
     {
       config,
+      host,
       lib,
       pkgs,
       ...
@@ -75,6 +95,21 @@
       logDrops = false;
       pinAddressPool = true;
       poolSize = 24;
+      publicPorts =
+        map (port: {
+          proto = "tcp";
+          inherit port;
+        }) host.settings.virtualisation.dockerFirewall.publicTCPPorts
+        ++ map (port: {
+          proto = "udp";
+          inherit port;
+        }) host.settings.virtualisation.dockerFirewall.publicUDPPorts;
+      # DOCKER-USER sees packets after DNAT, so match the original published port
+      publicRules = lib.concatMapStrings (
+        e:
+        rule "-p ${e.proto} -m conntrack --ctstate DNAT --ctorigdstport ${toString e.port} --ctdir ORIGINAL -j RETURN"
+        + "\n"
+      ) publicPorts;
       restrictedRules = ranges: bridge: subnet: ''
         ${forEach ranges (d: rule "-i ${bridge} -s ${subnet} -d ${d} -j RETURN")}
         ${forEach egressAllowed (
@@ -94,7 +129,7 @@
         ${forBridges lanRules}
         ${forBridges (b: forEach restrictedSubnets (restrictedRules dockerRanges b))}
         ${forBridges (b: forEach dockerRanges (d: rule "-i ${b} -s ${d} -j RETURN"))}
-        ${drop ""}
+        ${publicRules}${drop ""}
         COMMIT
       '';
       rules4File = pkgs.writeText "docker-user-v4.rules" rules4;
@@ -107,7 +142,7 @@
         ${rule "-i ${trustedInterface} -j RETURN"}
         ${forBridges (b: forEach restrictedSubnets6 (restrictedRules dockerRanges6 b))}
         ${forBridges (b: forEach dockerRanges6 (d: rule "-i ${b} -s ${d} -j RETURN"))}
-        ${drop ""}
+        ${publicRules}${drop ""}
         COMMIT
       '';
       rules6File = pkgs.writeText "docker-user-v6.rules" rules6;
@@ -125,10 +160,15 @@
         }
       ];
 
-      networking.firewall.extraCommands = ''
-        iptables-restore -w --noflush < ${rules4File}
-        ${lib.optionalString config.networking.enableIPv6 "ip6tables-restore -w --noflush < ${rules6File}"}
-      '';
+      # docker-proxy (e.g. IPv6 without Docker IPv6) accepts on the host itself
+      networking.firewall = {
+        allowedTCPPorts = host.settings.virtualisation.dockerFirewall.publicTCPPorts;
+        allowedUDPPorts = host.settings.virtualisation.dockerFirewall.publicUDPPorts;
+        extraCommands = ''
+          iptables-restore -w --noflush < ${rules4File}
+          ${lib.optionalString config.networking.enableIPv6 "ip6tables-restore -w --noflush < ${rules6File}"}
+        '';
+      };
 
       # changing addressPools or poolSize restarts docker.service
       virtualisation.docker.daemon.settings = lib.mkIf pinAddressPool {
