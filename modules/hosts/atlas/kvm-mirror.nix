@@ -10,6 +10,8 @@ _: {
         runtimeInputs = [
           pkgs.niri
           pkgs.jq
+          pkgs.coreutils
+          pkgs.socat
         ];
         text = ''
           oled="DP-1"
@@ -20,7 +22,8 @@ _: {
           Usage: headless [on|off|toggle|status]
 
             on      turn the OLED off in niri; the KVM becomes a standalone desktop
-            off     turn the OLED back on; mirroring to the KVM resumes
+            off     turn the OLED back on, move workspaces 1-9 and the KVM's
+                    windows back to it, and resume mirroring to the KVM
             toggle  switch between the two (default when no argument is given)
             status  print whether headless mode is on or off
           EOF
@@ -34,6 +37,29 @@ _: {
 
           present() {
             niri msg --json outputs 2>/dev/null | jq -e --arg o "$1" 'has($o)' >/dev/null 2>&1
+          }
+
+          # ids of the named workspaces (1-9) sitting on the KVM, in name order
+          kvm_named_workspaces() {
+            niri msg --json workspaces \
+              | jq -r --arg o "$kvm" '[.[] | select(.output == $o and .name != null)] | sort_by(.name) | .[].id'
+          }
+
+          # niri msg parses a bare number as a workspace index, so a workspace
+          # named "1" can't be referenced by name from the CLI; send the action
+          # to the niri socket as JSON with the workspace id instead
+          move_workspace() {
+            printf '{"Action":{"MoveWorkspaceToMonitor":{"output":"%s","reference":{"Id":%s}}}}\n' "$oled" "$1" \
+              | socat - "UNIX-CONNECT:$NIRI_SOCKET" >/dev/null
+          }
+
+          # ids of windows on the KVM's workspaces, minus the wl-mirror window
+          kvm_windows() {
+            local ws
+            ws=$(niri msg --json workspaces | jq -c --arg o "$kvm" '[.[] | select(.output == $o) | .id]')
+            niri msg --json windows \
+              | jq -r --argjson ws "$ws" \
+                '.[] | select(.workspace_id as $w | $ws | index($w)) | select(.app_id != "at.yrlf.wl_mirror") | .id'
           }
 
           headless_on() {
@@ -59,7 +85,23 @@ _: {
               return 1
             fi
             niri msg output "$oled" on
-            echo "headless mode off: $oled on"
+            # wait for niri to bring the OLED back before moving windows onto it
+            for _ in 1 2 3 4 5 6 7 8 9 10; do
+              enabled "$oled" && break
+              sleep 0.2
+            done
+            # named workspaces 1-9 moved to the KVM when the OLED went off; send
+            # them (and their windows) back, then any windows left on unnamed ones
+            workspaces=0
+            while read -r ws; do
+              move_workspace "$ws" && workspaces=$((workspaces + 1))
+            done < <(kvm_named_workspaces)
+            windows=0
+            while read -r id; do
+              niri msg action move-window-to-monitor --id "$id" "$oled" && windows=$((windows + 1))
+            done < <(kvm_windows)
+            niri msg action focus-monitor "$oled"
+            echo "headless mode off: $oled on, moved $workspaces workspace(s) and $windows window(s) back from $kvm"
           }
 
           case "''${1:-toggle}" in
