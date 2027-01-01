@@ -324,7 +324,7 @@ in
               "jid1-xUfzOsOFlzSOXg@jetpack" = normalAddon "reddit-enhancement-suite";
               "{762f9885-5a13-4abd-9c77-433dcd38b8fd}" = normalAddon "return-youtube-dislikes";
               "myallychou@gmail.com" = normalAddon "youtube-recommended-videos";
-              "cb-remover@search.mozilla.org" = normalAddon "clickbait-remover-for-youtube";
+              "deArrow@ajay.app" = declarativeAddon declarativeExtensions.dearrow-declarative;
               "{74145f27-f039-47ce-a470-a662b129930a}" = normalAddon "clearurls";
               "dont-track-me-google@robwu.nl" = normalAddon "dont-track-me-google1";
               "jid1-BoFifL9Vbdl2zQ@jetpack" = normalAddon "decentraleyes";
@@ -360,6 +360,16 @@ in
                 "chrome-extension-scheme"
                 "moz-extension-scheme"
               ];
+            };
+
+            "3rdparty".Extensions."deArrow@ajay.app" = {
+              # keep the original thumbnail when nobody has submitted one,
+              # instead of a screenshot from a random timestamp
+              thumbnailFallback = 2;
+              # always offer the button that flips back to the original title/thumbnail
+              alwaysShowShowOriginalButton = true;
+              showDonationLink = false;
+              showUpsells = false;
             };
 
             # surfingkeys only runs snippets in advanced mode
