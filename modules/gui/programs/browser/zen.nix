@@ -66,6 +66,19 @@ in
       let
         playWithMpv = (sources pkgs).play-with-mpv.src;
         rssShowSite = (sources pkgs).rss-show-site.src;
+
+        # upstream imports IS_FIREFOX from safe-globals, which doesn't export
+        # it, so the declarative script import is always skipped; alias the
+        # exported IS_FIREFOX_MV2 instead
+        violentmonkey =
+          inputs.firefox-extensions-declarative.packages.${pkgs.stdenv.hostPlatform.system}.violentmonkey-declarative.overrideAttrs
+            (old: {
+              postPatch = (old.postPatch or "") + ''
+                substituteInPlace src/background/utils/db.js \
+                  --replace-fail "import { IS_FIREFOX } from '@/common/safe-globals';" \
+                    "import { IS_FIREFOX_MV2 as IS_FIREFOX } from '@/common/safe-globals';"
+              '';
+            });
       in
       {
         imports = [ inputs.zen-browser.homeModules.beta ];
@@ -274,9 +287,7 @@ in
               "{d7742d87-e61d-4b78-b8a1-b469842139fa}" = normalAddon "vimium-ff";
               "{aecec67f-0d10-4fa7-b7c7-609a2db280cf}" = {
                 installation_mode = "force_installed";
-                install_url = "file://${
-                  inputs.firefox-extensions-declarative.packages.${pkgs.stdenv.hostPlatform.system}.violentmonkey-declarative
-                }/share/mozilla/extensions/{ec8030f7-c20a-464f-9b0e-13a3a9e97384}/{aecec67f-0d10-4fa7-b7c7-609a2db280cf}.xpi";
+                install_url = "file://${violentmonkey}/share/mozilla/extensions/{ec8030f7-c20a-464f-9b0e-13a3a9e97384}/{aecec67f-0d10-4fa7-b7c7-609a2db280cf}.xpi";
                 updates_disabled = true;
               };
               "{61a05c39-ad45-4086-946f-32adb0a40a9d}" = normalAddon "linkding-extension";
