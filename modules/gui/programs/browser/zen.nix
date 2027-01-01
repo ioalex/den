@@ -315,7 +315,7 @@ in
             ExtensionSettings = {
               "uBlock0@raymondhill.net" = installAddon "ublock-origin";
               "keepassxc-browser@keepassxc.org" = installAddon "keepassxc-browser";
-              "{d7742d87-e61d-4b78-b8a1-b469842139fa}" = normalAddon "vimium-ff";
+              "surfingkeys@brookhong.github.io" = declarativeAddon declarativeExtensions.surfingkeys-declarative;
               "{aecec67f-0d10-4fa7-b7c7-609a2db280cf}" = declarativeAddon violentmonkey;
               "{61a05c39-ad45-4086-946f-32adb0a40a9d}" = normalAddon "linkding-extension";
               "{19561335-5a63-4b4e-8182-1eced17f9b47}" = normalAddon "linkding-injector";
@@ -360,6 +360,37 @@ in
                 "chrome-extension-scheme"
                 "moz-extension-scheme"
               ];
+            };
+
+            # surfingkeys only runs snippets in advanced mode
+            "3rdparty".Extensions."surfingkeys@brookhong.github.io" = {
+              showAdvanced = true;
+              snippets = ''
+                // vimium-style keys. surfingkeys defaults (1.17.12): S/D back/forward,
+                // E/R tab left/right, e half page up (u already mapped to e),
+                // go/t omnibar current/new tab, gf hints in background tab.
+                api.map('H', 'S');
+                api.map('L', 'D');
+                api.map('J', 'E'); // vimium J: previous (left) tab
+                api.map('K', 'R'); // vimium K: next (right) tab
+                api.map('o', 'go');
+                api.map('O', 't');
+                api.map('F', 'gf');
+                // vimium gt/gT: next/previous tab (surfingkeys: last/first activated tab)
+                api.map('gt', 'R');
+                api.map('gT', 'E');
+                // vimium p/P: open clipboard url in current/new tab (surfingkeys p: passthrough)
+                api.mapkey('p', '#4Open the clipboard URL in the current tab', () => {
+                    api.Clipboard.read(response => {
+                        const url = (response.data || "").trim();
+                        if (url) {
+                            window.location.assign(url);
+                        }
+                    });
+                });
+                api.map('P', 'cc');
+                // gi (focus the first edit box), b, f, j/k, gg/G, x/X, yy, T and / already match vimium
+              '';
             };
 
             # violentmonkey
