@@ -1,4 +1,34 @@
 {
+    "allow-copy": {
+        "cargoLock": null,
+        "date": null,
+        "extract": null,
+        "name": "allow-copy",
+        "passthru": null,
+        "pinned": false,
+        "src": {
+            "name": "allow-copy.user.js",
+            "sha256": "sha256-GzRl3dyECdiC379F0NSzPOUVYaroj5E+he9j1EbFOlI=",
+            "type": "url",
+            "url": "https://update.greasyfork.org/scripts/427575/Selection%20and%20Copying%20Restorer%20%28Universal%29.user.js"
+        },
+        "version": "1.21.0.2"
+    },
+    "image-max-url": {
+        "cargoLock": null,
+        "date": null,
+        "extract": null,
+        "name": "image-max-url",
+        "passthru": null,
+        "pinned": false,
+        "src": {
+            "name": "image-max-url.user.js",
+            "sha256": "sha256-tSC55DBMbxJkGYACM89H3NHiPlZb0B8jvIDQqxBOvyw=",
+            "type": "url",
+            "url": "https://raw.githubusercontent.com/qsniyg/maxurl/master/userscript_smaller.user.js"
+        },
+        "version": "2026.11.0"
+    },
     "niri-pip": {
         "cargoLock": {
             "Cargo.lock": [
@@ -54,5 +84,20 @@
             "url": "https://update.greasyfork.org/scripts/373252/RSS%2B%20%3A%20Show%20Site%20All%20RSS.user.js"
         },
         "version": "1.2.1"
+    },
+    "wide-github": {
+        "cargoLock": null,
+        "date": null,
+        "extract": null,
+        "name": "wide-github",
+        "passthru": null,
+        "pinned": false,
+        "src": {
+            "name": "wide-github.user.js",
+            "sha256": "sha256-YUsT7pBlZGFbNgrQhQXMRG5mcqjXY3LRw2uw+7jYrwc=",
+            "type": "url",
+            "url": "https://raw.githubusercontent.com/xthexder/wide-github/master/build/wide-github.user.js"
+        },
+        "version": "1.8.1"
     }
 }

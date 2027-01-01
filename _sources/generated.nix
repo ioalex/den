@@ -6,6 +6,24 @@
   dockerTools,
 }:
 {
+  allow-copy = {
+    pname = "allow-copy";
+    version = "1.21.0.2";
+    src = fetchurl {
+      url = "https://update.greasyfork.org/scripts/427575/Selection%20and%20Copying%20Restorer%20%28Universal%29.user.js";
+      name = "allow-copy.user.js";
+      sha256 = "sha256-GzRl3dyECdiC379F0NSzPOUVYaroj5E+he9j1EbFOlI=";
+    };
+  };
+  image-max-url = {
+    pname = "image-max-url";
+    version = "2026.11.0";
+    src = fetchurl {
+      url = "https://raw.githubusercontent.com/qsniyg/maxurl/master/userscript_smaller.user.js";
+      name = "image-max-url.user.js";
+      sha256 = "sha256-tSC55DBMbxJkGYACM89H3NHiPlZb0B8jvIDQqxBOvyw=";
+    };
+  };
   niri-pip = {
     pname = "niri-pip";
     version = "v0.3.2";
@@ -39,6 +57,15 @@
       url = "https://update.greasyfork.org/scripts/373252/RSS%2B%20%3A%20Show%20Site%20All%20RSS.user.js";
       name = "rss-show-site.user.js";
       sha256 = "sha256-v5A8FouW/z/kUC6/j3JYSZxijsyY1xhUkruaXDydOWk=";
+    };
+  };
+  wide-github = {
+    pname = "wide-github";
+    version = "1.8.1";
+    src = fetchurl {
+      url = "https://raw.githubusercontent.com/xthexder/wide-github/master/build/wide-github.user.js";
+      name = "wide-github.user.js";
+      sha256 = "sha256-YUsT7pBlZGFbNgrQhQXMRG5mcqjXY3LRw2uw+7jYrwc=";
     };
   };
 }

@@ -4,15 +4,28 @@ let
     installation_mode = "force_installed";
     install_url = "https://addons.mozilla.org/firefox/downloads/latest/${slug}/latest.xpi";
   };
-
   normalAddon = slug: {
     installation_mode = "normal_installed";
     install_url = "https://addons.mozilla.org/firefox/downloads/latest/${slug}/latest.xpi";
   };
-
   pref = value: {
     Value = value;
     Status = "default";
+  };
+  userscript = name: url: {
+    src.webpage = url;
+    src.regex = "@version\\s+(\\S+)";
+    fetch.url = url;
+    url.name = "${name}.user.js";
+  };
+  # violentmonkey userscripts: name -> download url. each gets an nvfetcher
+  # source (versioned by its @version header) and is imported declaratively
+  userscripts = {
+    play-with-mpv = "https://update.greasyfork.org/scripts/416271/Play%20with%20MPV.user.js";
+    rss-show-site = "https://update.greasyfork.org/scripts/373252/RSS%2B%20%3A%20Show%20Site%20All%20RSS.user.js";
+    image-max-url = "https://raw.githubusercontent.com/qsniyg/maxurl/master/userscript_smaller.user.js";
+    wide-github = "https://raw.githubusercontent.com/xthexder/wide-github/master/build/wide-github.user.js";
+    allow-copy = "https://update.greasyfork.org/scripts/427575/Selection%20and%20Copying%20Restorer%20%28Universal%29.user.js";
   };
 in
 {
@@ -27,19 +40,7 @@ in
     inputs.nixpkgs.follows = "nixpkgs";
   };
 
-  nvfetcher.play-with-mpv = {
-    src.webpage = "https://update.greasyfork.org/scripts/416271/Play%20with%20MPV.user.js";
-    src.regex = "@version\\s+(\\S+)";
-    fetch.url = "https://update.greasyfork.org/scripts/416271/Play%20with%20MPV.user.js";
-    url.name = "play-with-mpv.user.js";
-  };
-
-  nvfetcher.rss-show-site = {
-    src.webpage = "https://update.greasyfork.org/scripts/373252/RSS%2B%20%3A%20Show%20Site%20All%20RSS.user.js";
-    src.regex = "@version\\s+(\\S+)";
-    fetch.url = "https://update.greasyfork.org/scripts/373252/RSS%2B%20%3A%20Show%20Site%20All%20RSS.user.js";
-    url.name = "rss-show-site.user.js";
-  };
+  nvfetcher = builtins.mapAttrs userscript userscripts;
 
   den.aspects.gui.zen = {
     brew.casks = [ "zen" ];
@@ -64,9 +65,6 @@ in
     homeLinux =
       { pkgs, ... }:
       let
-        playWithMpv = (sources pkgs).play-with-mpv.src;
-        rssShowSite = (sources pkgs).rss-show-site.src;
-
         # upstream imports IS_FIREFOX from safe-globals, which doesn't export
         # it, so the declarative script import is always skipped; alias the
         # exported IS_FIREFOX_MV2 instead
@@ -348,10 +346,7 @@ in
 
             "3rdparty".Extensions."{aecec67f-0d10-4fa7-b7c7-609a2db280cf}" = {
               options.autoUpdate = 0;
-              scripts = [
-                (builtins.readFile playWithMpv)
-                (builtins.readFile rssShowSite)
-              ];
+              scripts = map (name: builtins.readFile (sources pkgs).${name}.src) (builtins.attrNames userscripts);
             };
           };
         };
