@@ -317,6 +317,7 @@ in
               "keepassxc-browser@keepassxc.org" = installAddon "keepassxc-browser";
               "surfingkeys@brookhong.github.io" = declarativeAddon declarativeExtensions.surfingkeys-declarative;
               "{aecec67f-0d10-4fa7-b7c7-609a2db280cf}" = declarativeAddon violentmonkey;
+              "{92e6fe1c-6e1d-44e1-8bc6-d309e59406af}" = normalAddon "hover-zoom-plus";
               "{61a05c39-ad45-4086-946f-32adb0a40a9d}" = normalAddon "linkding-extension";
               "{19561335-5a63-4b4e-8182-1eced17f9b47}" = normalAddon "linkding-injector";
               "{7a7b1d36-d7a4-481b-92c6-9f5427cb9eb1}" = normalAddon "wallabagger";
@@ -325,8 +326,14 @@ in
               "{762f9885-5a13-4abd-9c77-433dcd38b8fd}" = normalAddon "return-youtube-dislikes";
               "myallychou@gmail.com" = normalAddon "youtube-recommended-videos";
               "deArrow@ajay.app" = declarativeAddon declarativeExtensions.dearrow-declarative;
+              "{5cce4ab5-3d47-41b9-af5e-8203eea05245}" = normalAddon "control-panel-for-twitter";
+              "{a4c4eda4-fb84-4a84-b4a1-f7c1cbf2a1ad}" = normalAddon "refined-github-";
+              "{eac6e624-97fa-4f28-9d24-c06c9b8aa713}" = normalAddon "material-icons-for-github";
               "{74145f27-f039-47ce-a470-a662b129930a}" = normalAddon "clearurls";
               "dont-track-me-google@robwu.nl" = normalAddon "dont-track-me-google1";
+              "firefox-extension@steamdb.info" = normalAddon "steam-database";
+              "{c84d89d9-a826-4015-957b-affebd9eb603}" = normalAddon "mal-sync";
+              "{6057b803-7484-4ce1-88fc-9e837c429b94}" = normalAddon "anilist-extras";
             };
 
             "3rdparty".Extensions."uBlock0@raymondhill.net".toOverwrite = {
