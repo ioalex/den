@@ -65,18 +65,24 @@ in
     homeLinux =
       { pkgs, ... }:
       let
+        # locally built, unsigned xpi; needs xpinstall.signatures.required = false
+        declarativeAddon = pkg: {
+          installation_mode = "force_installed";
+          install_url = "file://${pkg}/share/mozilla/extensions/{ec8030f7-c20a-464f-9b0e-13a3a9e97384}/${pkg.extensionId}.xpi";
+          updates_disabled = true;
+        };
         # upstream imports IS_FIREFOX from safe-globals, which doesn't export
         # it, so the declarative script import is always skipped; alias the
         # exported IS_FIREFOX_MV2 instead
-        violentmonkey =
-          inputs.firefox-extensions-declarative.packages.${pkgs.stdenv.hostPlatform.system}.violentmonkey-declarative.overrideAttrs
-            (old: {
-              postPatch = (old.postPatch or "") + ''
-                substituteInPlace src/background/utils/db.js \
-                  --replace-fail "import { IS_FIREFOX } from '@/common/safe-globals';" \
-                    "import { IS_FIREFOX_MV2 as IS_FIREFOX } from '@/common/safe-globals';"
-              '';
-            });
+        declarativeExtensions =
+          inputs.firefox-extensions-declarative.packages.${pkgs.stdenv.hostPlatform.system};
+        violentmonkey = declarativeExtensions.violentmonkey-declarative.overrideAttrs (old: {
+          postPatch = (old.postPatch or "") + ''
+            substituteInPlace src/background/utils/db.js \
+              --replace-fail "import { IS_FIREFOX } from '@/common/safe-globals';" \
+                "import { IS_FIREFOX_MV2 as IS_FIREFOX } from '@/common/safe-globals';"
+          '';
+        });
       in
       {
         imports = [ inputs.zen-browser.homeModules.beta ];
@@ -89,11 +95,14 @@ in
           profiles.default = {
             presets.betterfox.enable = true;
 
-            # hide the unsigned warning for the patched violentmonkey only,
+            # hide the unsigned warning for the locally built extensions only,
             # darken blank pages, use thin scrollbars and wrap plain-text pages
             userContent = ''
               @-moz-document url-prefix("about:addons") {
-                addon-card[addon-id="{aecec67f-0d10-4fa7-b7c7-609a2db280cf}"] .addon-card-message {
+                /* patched violentmonkey, dearrow-declarative, surfingkeys-declarative */
+                addon-card[addon-id="{aecec67f-0d10-4fa7-b7c7-609a2db280cf}"] .addon-card-message,
+                addon-card[addon-id="deArrow@ajay.app"] .addon-card-message,
+                addon-card[addon-id="surfingkeys@brookhong.github.io"] .addon-card-message {
                   display: none !important;
                 }
               }
@@ -307,11 +316,7 @@ in
               "uBlock0@raymondhill.net" = installAddon "ublock-origin";
               "keepassxc-browser@keepassxc.org" = installAddon "keepassxc-browser";
               "{d7742d87-e61d-4b78-b8a1-b469842139fa}" = normalAddon "vimium-ff";
-              "{aecec67f-0d10-4fa7-b7c7-609a2db280cf}" = {
-                installation_mode = "force_installed";
-                install_url = "file://${violentmonkey}/share/mozilla/extensions/{ec8030f7-c20a-464f-9b0e-13a3a9e97384}/{aecec67f-0d10-4fa7-b7c7-609a2db280cf}.xpi";
-                updates_disabled = true;
-              };
+              "{aecec67f-0d10-4fa7-b7c7-609a2db280cf}" = declarativeAddon violentmonkey;
               "{61a05c39-ad45-4086-946f-32adb0a40a9d}" = normalAddon "linkding-extension";
               "{19561335-5a63-4b4e-8182-1eced17f9b47}" = normalAddon "linkding-injector";
               "{7a7b1d36-d7a4-481b-92c6-9f5427cb9eb1}" = normalAddon "wallabagger";
@@ -357,6 +362,7 @@ in
               ];
             };
 
+            # violentmonkey
             "3rdparty".Extensions."{aecec67f-0d10-4fa7-b7c7-609a2db280cf}" = {
               options.autoUpdate = 0;
               scripts = map (name: builtins.readFile (sources pkgs).${name}.src) (builtins.attrNames userscripts);
