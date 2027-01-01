@@ -124,12 +124,23 @@ in
             settings = {
               "toolkit.legacyUserProfileCustomizations.stylesheets" = true;
               "zen.welcome-screen.seen" = true;
+              "zen.view.window.scheme" = 2;
+              "layout.css.prefers-color-scheme.content-override" = 2;
+              "browser.shell.checkDefaultBrowser" = false;
               "zen.workspaces.continue-where-left-off" = true;
               "zen.view.compact.hide-tabbar" = true;
               "zen.urlbar.behavior" = "float";
               "media.videocontrols.picture-in-picture.enable-when-switching-tabs.enabled" = true;
               "xpinstall.signatures.required" = false;
               "browser.tabs.unloadOnLowMemory" = true;
+
+              # firefox sync: keep nix as the source of truth
+              "services.sync.engine.prefs" = false;
+              "services.sync.engine.addons" = false;
+              "services.sync.engine.passwords" = false;
+              "services.sync.engine.addresses" = false;
+              "services.sync.engine.creditcards" = false;
+              "services.sync.engine.spaces" = false;
             };
 
             mods = [
