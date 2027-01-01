@@ -380,6 +380,18 @@ in
               ];
             };
 
+            # keepassxc-browser enforces the below settings
+            "3rdparty".Extensions."keepassxc-browser@keepassxc.org".settings = {
+              passkeys = true;
+              autoCompleteUsernames = true;
+              autoRetrieveCredentials = true;
+              colorTheme = "system";
+              checkUpdateKeePassXC = 0;
+              showGettingStartedGuideAlert = false;
+              # show an icon in password fields for generating a new password
+              usePasswordGeneratorIcons = true;
+            };
+
             # unload inactive tabs on a timer
             "3rdparty".Extensions."{c2c003ee-bd69-42a2-b0e9-6f34222cb046}" = {
               mode = "time-based";
