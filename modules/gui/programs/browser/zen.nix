@@ -1,5 +1,11 @@
-{ inputs, sources, ... }:
+{
+  config,
+  inputs,
+  sources,
+  ...
+}:
 let
+  inherit (config.vars) domain;
   installAddon = slug: {
     installation_mode = "force_installed";
     install_url = "https://addons.mozilla.org/firefox/downloads/latest/${slug}/latest.xpi";
@@ -141,6 +147,81 @@ in
               "services.sync.engine.addresses" = false;
               "services.sync.engine.creditcards" = false;
               "services.sync.engine.spaces" = false;
+            };
+
+            spacesForce = true;
+            spaces = {
+              "personal" = {
+                position = 1000;
+                icon = "👽";
+              };
+              "financial" = {
+                position = 2000;
+                icon = "💰";
+              };
+              "work" = {
+                position = 3000;
+                icon = "💼";
+              };
+            };
+
+            # essentials show in every space (all spaces use the default container)
+            pins = {
+              "home assistant" = {
+                url = "https://hass.${domain}";
+                isEssential = true;
+                position = 101;
+              };
+              "syncthing" = {
+                url = "https://127.0.0.1:8384";
+                isEssential = true;
+                position = 102;
+              };
+              "tailscale" = {
+                url = "https://console.tailscale.com";
+                isEssential = true;
+                position = 103;
+              };
+              "home" = {
+                url = "https://${domain}";
+                isEssential = true;
+                position = 104;
+              };
+              "links" = {
+                url = "https://ld.${domain}";
+                isEssential = true;
+                position = 105;
+              };
+              "rss" = {
+                url = "https://rss.${domain}";
+                isEssential = true;
+                position = 106;
+              };
+              "read" = {
+                url = "https://read.${domain}";
+                isEssential = true;
+                position = 107;
+              };
+              "drive" = {
+                url = "https://drive.google.com";
+                isEssential = true;
+                position = 108;
+              };
+              "git" = {
+                url = "https://git.${domain}";
+                isEssential = true;
+                position = 109;
+              };
+              "kvm" = {
+                url = "https://kvm.${domain}";
+                isEssential = true;
+                position = 110;
+              };
+              "flowvps" = {
+                url = "https://control.flowvps.com/dashboard";
+                isEssential = true;
+                position = 111;
+              };
             };
 
             mods = [
