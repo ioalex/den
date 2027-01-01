@@ -327,7 +327,6 @@ in
               "deArrow@ajay.app" = declarativeAddon declarativeExtensions.dearrow-declarative;
               "{74145f27-f039-47ce-a470-a662b129930a}" = normalAddon "clearurls";
               "dont-track-me-google@robwu.nl" = normalAddon "dont-track-me-google1";
-              "jid1-BoFifL9Vbdl2zQ@jetpack" = normalAddon "decentraleyes";
             };
 
             "3rdparty".Extensions."uBlock0@raymondhill.net".toOverwrite = {
@@ -350,6 +349,16 @@ in
                 "fanboy-cookiemonster"
                 "fanboy-social"
                 "ublock-annoyances"
+
+                # more annoyances - cookie notices, newsletter/notification prompts,
+                # chat widgets, ai widgets, popup overlays, mobile app banners
+                "ublock-cookies-easylist"
+                "easylist-newsletters"
+                "easylist-notifications"
+                "easylist-chat"
+                "fanboy-ai-suggestions"
+                "adguard-popup-overlays"
+                "adguard-mobile-app-banners"
 
                 # Betterfox Enhanced, custom lists
                 "https://raw.githubusercontent.com/yokoffing/filterlists/main/click2load.txt"
