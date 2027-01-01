@@ -91,7 +91,18 @@ in
           profiles.default = {
             presets.betterfox.enable = true;
 
+            # the patched violentmonkey is unsigned, so about:addons always shows
+            # a "could not be verified" banner for it, hide it for that add-on only
+            userContent = ''
+              @-moz-document url-prefix("about:addons") {
+                addon-card[addon-id="{aecec67f-0d10-4fa7-b7c7-609a2db280cf}"] .addon-card-message {
+                  display: none !important;
+                }
+              }
+            '';
+
             settings = {
+              "toolkit.legacyUserProfileCustomizations.stylesheets" = true;
               "zen.welcome-screen.seen" = true;
               "zen.workspaces.continue-where-left-off" = true;
               "zen.view.compact.hide-tabbar" = true;
