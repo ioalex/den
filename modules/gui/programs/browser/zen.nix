@@ -129,6 +129,7 @@ in
               "zen.urlbar.behavior" = "float";
               "media.videocontrols.picture-in-picture.enable-when-switching-tabs.enabled" = true;
               "xpinstall.signatures.required" = false;
+              "browser.tabs.unloadOnLowMemory" = true;
             };
 
             mods = [
@@ -317,6 +318,7 @@ in
               "keepassxc-browser@keepassxc.org" = installAddon "keepassxc-browser";
               "surfingkeys@brookhong.github.io" = declarativeAddon declarativeExtensions.surfingkeys-declarative;
               "{aecec67f-0d10-4fa7-b7c7-609a2db280cf}" = declarativeAddon violentmonkey;
+              "{c2c003ee-bd69-42a2-b0e9-6f34222cb046}" = normalAddon "auto-tab-discard";
               "{92e6fe1c-6e1d-44e1-8bc6-d309e59406af}" = normalAddon "hover-zoom-plus";
               "{61a05c39-ad45-4086-946f-32adb0a40a9d}" = normalAddon "linkding-extension";
               "{19561335-5a63-4b4e-8182-1eced17f9b47}" = normalAddon "linkding-injector";
@@ -376,6 +378,18 @@ in
                 "chrome-extension-scheme"
                 "moz-extension-scheme"
               ];
+            };
+
+            # unload inactive tabs on a timer
+            "3rdparty".Extensions."{c2c003ee-bd69-42a2-b0e9-6f34222cb046}" = {
+              mode = "time-based";
+              period = 1800; # seconds (30 minutes)
+              number = 0; # don't keep a minimum number of inactive tabs loaded
+              pinned = true;
+              audio = true;
+              form = true;
+              prepends = "";
+              faqs = false;
             };
 
             "3rdparty".Extensions."deArrow@ajay.app" = {
