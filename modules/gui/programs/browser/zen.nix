@@ -89,13 +89,26 @@ in
           profiles.default = {
             presets.betterfox.enable = true;
 
-            # the patched violentmonkey is unsigned, so about:addons always shows
-            # a "could not be verified" banner for it, hide it for that add-on only
+            # hide the unsigned warning for the patched violentmonkey only,
+            # darken blank pages, use thin scrollbars and wrap plain-text pages
             userContent = ''
               @-moz-document url-prefix("about:addons") {
                 addon-card[addon-id="{aecec67f-0d10-4fa7-b7c7-609a2db280cf}"] .addon-card-message {
                   display: none !important;
                 }
+              }
+
+              /* no white flash on blank tabs/new windows */
+              @-moz-document url("about:blank"), url("about:newtab"), url("about:home") {
+                html, body { background: #1e1e2e !important; }
+              }
+
+              /* thin, subtle scrollbars on every site */
+              :root { scrollbar-width: thin !important; }
+
+              /* readable width for raw .txt / .log / .md pages */
+              @-moz-document regexp("^(?!.*\\.(html?|php)).*\\.(txt|log|md)$") {
+                pre { white-space: pre-wrap !important; max-width: 100ch; margin: auto; }
               }
             '';
 
